@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { captionsFromHistory } from "@/lib/archive";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clockLabel } from "@/lib/format";
 import type { DemoScenario } from "@/lib/scenarios";
 import type {
@@ -467,17 +466,11 @@ export function useVoiceSession({ patient, speech, onDataChanged }: Options): Vo
     resetTurn();
   }, [resetTurn, speech]);
 
-  const history = useMemo(() => {
-    const stored = captionsFromHistory(patient);
-    const firstLive = liveCaptions[0]?.text.trim();
-    if (!firstLive) return stored;
-    // Do not replay a stored quote she has just said again.
-    return stored.filter((item) => !(!item.isSakhi && item.text.trim() === firstLive));
-  }, [liveCaptions, patient]);
-
   return {
     phase,
-    captions: [...history, ...liveCaptions],
+    // A fresh load starts on the greeting: only this session's words are shown,
+    // never a stored turn replayed from an earlier conversation.
+    captions: liveCaptions,
     lastTurn,
     initialUtterance,
     statusNotice,

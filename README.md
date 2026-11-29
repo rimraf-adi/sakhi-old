@@ -132,6 +132,11 @@ Records written before the care-item rename are migrated on read: legacy `ironDa
 mapped onto `supplementDays*`, and missing clinical readings stay empty rather than being filled
 with made-up values.
 
+A fresh load always starts clean: the voice thread holds only the current session's turns, so
+reloading the page (or restarting the container) opens on Sakhi's greeting rather than replaying
+the last stored turn. The stored timeline is still the source of the Journal and of the doctor's
+pre-visit summary - it is just not re-shown as an open conversation.
+
 ### Running without API keys
 
 The demo is designed to run with no keys at all:
@@ -203,7 +208,9 @@ export DATABASE_URL=postgres://sakhi:sakhi@localhost:5432/sakhi
 
 ## Environment variables
 
-Copy `.env.example` to `.env` and fill in only what you need.
+Everything is optional. Copy `.env.example` to `.env` in the repo root and fill in only what you
+need; `apps/mobile/.env.local` works as well, and the voice helpers fall back to the root `.env`
+when a variable is missing there.
 
 | Variable | Required | Effect when absent |
 | --- | --- | --- |
@@ -213,7 +220,12 @@ Copy `.env.example` to `.env` and fill in only what you need.
 | `SAKHI_STRICT_RULES` | No | Set to `1` to force the deterministic extractor |
 | `AGENT_APP_URL` | No | Dashboard reads conversations from `http://localhost:3001` |
 
-Keys are read server-side only. `.env` and `.env*.local` are git-ignored.
+Both keys are comma-separated lists, so several can be rotated across requests, and the singular
+`GROQ_API_KEY` / plural `SARVAM_API_KEYS` spellings are accepted too.
+
+Keys are read server-side only, and `GET /api/status` reports presence as booleans and names - never
+values. `.env` and `.env*.local` are git-ignored, and `.dockerignore` keeps every `.env*` file out of
+the image, so a built container always starts keyless and says so in its `demo mode` pill.
 
 ## Scripts
 
